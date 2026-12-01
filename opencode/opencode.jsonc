@@ -23,8 +23,8 @@
     "general": {
       "model": "opencode/deepseek-v4.1-flash-free",
       "fallback_models": [
-        "opencode/mimo-v2.6-flash-free",
-        "opencode/hy4-flash-free"
+        "opencode/hy4-flash-free",
+        "opencode/mimo-v2.6-flash-free"
       ]
     },
     "browser": {
