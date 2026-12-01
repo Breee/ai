@@ -6,6 +6,7 @@
   "timeout_seconds": 30,
   "notify_on_fallback": true,
   "fallback_models": [
+    "github-copilot/claude-opus-5.5",
     "github-copilot/mai-code-1.1-flash",
     "github-copilot/grok-4.6"
   ]
