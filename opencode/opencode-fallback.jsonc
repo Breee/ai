@@ -7,7 +7,7 @@
   "notify_on_fallback": true,
   "fallback_models": [
     "github-copilot/claude-opus-5.5",
-    "github-copilot/mai-code-1.1-flash",
+    "github-copilot/mai-code-2-flash",
     "github-copilot/grok-4.7"
   ]
 }
