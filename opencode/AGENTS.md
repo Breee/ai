@@ -34,7 +34,7 @@ Free model stack using OpenCode Zen. Copilot only as last resort. Updated via `/
 | `small_model` | `opencode/nemotron-3.5-lightning-free` | — |
 | `model` (main) | `opencode/deepseek-v4.1-flash-free` | — |
 | `explore` | `opencode/nemotron-3.5-lightning-free` | Hy4 Flash → OpenRouter Nemotron 3.5 Lightning |
-| `general` | `opencode/deepseek-v4.1-flash-free` | Hy4 Flash → MiMo V2.6 Flash |
+| `general` | `github-copilot/claude-opus-5.5` | DeepSeek V4.1 Flash → Hy4 Flash → MiMo V2.6 Flash |
 | `browser` | `github-copilot/claude-haiku-4.5` | — |
 
 ### Keeping models current

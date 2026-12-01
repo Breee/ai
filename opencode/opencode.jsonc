@@ -21,8 +21,9 @@
       ]
     },
     "general": {
-      "model": "opencode/deepseek-v4.1-flash-free",
+      "model": "github-copilot/claude-opus-5.5",
       "fallback_models": [
+        "opencode/deepseek-v4.1-flash-free",
         "opencode/hy4-flash-free",
         "opencode/mimo-v2.6-flash-free"
       ]

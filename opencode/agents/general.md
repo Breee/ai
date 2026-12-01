@@ -1,7 +1,7 @@
 ---
 description: "General-purpose coding agent for repo work, fixes, and implementation tasks."
 mode: subagent
-model: opencode/deepseek-v4.1-flash-free
+model: github-copilot/claude-opus-5.5
 permission:
   edit: allow
   bash: allow
