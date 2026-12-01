@@ -64,7 +64,6 @@
     }
   },
   "plugin": [
-    "openslimedit@latest",
     "@tarquinen/opencode-dcp@latest",
     "opencode-snip@latest",
     "opencode-runtime-fallback"
