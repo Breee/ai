@@ -1,0 +1,1 @@
+{"providers":{"local-gateway":{"name":"Local LiteLLM","env":["LITELLM_API_KEY"],"package":"@opencode/ai/providers/openai-compatible","settings":{"baseURL":"http://127.0.0.1:4000/v1"},"models":{"economy":{"name":"Economy"},"balanced":{"name":"Balanced"},"expert":{"name":"Expert"}}}}}
