@@ -1,0 +1,16 @@
+# LiteLLM proxy for the local langfuse stack. Traces go to langfuse-web (internal network).
+model_list:
+  # Stand-in backend (litellm/backend.py): answers "pong" at once, for tracing tests without a provider.
+  - model_name: claude-stand-in
+    litellm_params:
+      model: openai/stand-in
+      api_base: http://litellm-backend:18101/v1
+      api_key: none
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+litellm_settings:
+  telemetry: false
+  success_callback: ["langfuse"]
+  failure_callback: ["langfuse"]

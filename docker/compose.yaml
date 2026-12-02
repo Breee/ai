@@ -10,11 +10,18 @@ services:
       - "--api.insecure=true"
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
+      - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--providers.file.watch=true"
       - "--entryPoints.web.address=:80"
+      - "--entryPoints.websecure.address=:443"
     ports:
       - "127.0.0.1:80:80"
+      # HTTPS for *.local apps (phones on the LAN), routes in docker/traefik/dynamic/
+      - "443:443"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik/dynamic:/etc/traefik/dynamic:ro"
+      - "../../kellerkind/local/certs:/certs:ro"
     networks:
       - proxy
     labels:
@@ -45,6 +52,45 @@ services:
       - "127.0.0.1:4318:4318"
     volumes:
       - ./otelcol-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+
+  litellm-backend:
+    image: docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+    restart: unless-stopped
+    profiles: ["langfuse"]
+    command: ["python", "/backend.py"]
+    networks:
+      - langfuse
+    volumes:
+      - ./litellm/backend.py:/backend.py:ro
+    mem_limit: 64m
+    pids_limit: 64
+
+  litellm:
+    # v1.110.3, same digest as the agent-toolkit gateway
+    image: ghcr.io/berriai/litellm@sha256:1050d2c9ca58399de9cd51df6eb503812af697717f54d2f08c1c30589c75e1f7
+    restart: unless-stopped
+    profiles: ["langfuse"]
+    depends_on:
+      - litellm-backend
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    networks:
+      - langfuse
+      - proxy
+    environment:
+      LITELLM_MASTER_KEY: sk-litellm-local
+      LANGFUSE_PUBLIC_KEY: pk-lf-vscode-local
+      LANGFUSE_SECRET_KEY: sk-lf-vscode-local
+      LANGFUSE_HOST: http://langfuse-web:3000
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    mem_limit: 768m
+    pids_limit: 256
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.litellm.rule=Host(`litellm.localhost`)"
+      - "traefik.http.routers.litellm.entrypoints=web"
+      - "traefik.http.services.litellm.loadbalancer.server.port=4000"
 
   langfuse-worker:
     image: docker.langfuse.com/langfuse/langfuse-worker:4
