@@ -83,7 +83,7 @@ services:
       LANGFUSE_HOST: http://langfuse-web:3000
     volumes:
       - ./litellm/config.yaml:/app/config.yaml:ro
-    mem_limit: 768m
+    mem_limit: 1536m
     pids_limit: 256
     labels:
       - "traefik.enable=true"
