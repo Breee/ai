@@ -15,7 +15,7 @@ Personal opencode config and docs. This directory is the source of truth.
 | `docs/voice-setup.md` | TTS/STT setup guide (Piper + Ollama) |
 | `agents/` | Custom agents |
 | `commands/` | Custom commands |
-| `skills/` | Skills specific to this store (model-research, etc.) |
+| `skills/` | Skills specific to this store (model-research, project-management) |
 | `../skills/` | Shared repo skills (also on `skills.paths`) |
 
 ## Conventions
@@ -73,6 +73,10 @@ Free model stack using OpenCode Zen. Copilot only as last resort. Updated via `/
 - Prefer smallest possible patch; avoid stylistic rewrites.
 - Do not repeat prior guidance from earlier turns.
 - If the target resource or namespace is unclear, do not run cluster-wide queries. Ask first.
+
+## Project Management
+
+Work items live in the repo's forge: `github.com` remote -> `gh`, GitLab remote -> `glab` (or the `gitlab` MCP). Before creating, starting or closing any issue, load the `project-management` skill. Every issue has GOOD, DONE and a PROOF plan; commits reference `(#N)`; closing needs a PROOF comment and a `review` subagent REVIEW comment. A repo's own AGENTS.md overrides these defaults.
 
 ## Working Rules
 
