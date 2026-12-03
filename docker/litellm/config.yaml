@@ -70,8 +70,7 @@ general_settings:
 
 litellm_settings:
   telemetry: false
-  success_callback: ["langfuse"]
-  failure_callback: ["langfuse"]
+  # Langfuse tracing disabled to save RAM; re-enable with success/failure_callback: ["langfuse"].
   drop_params: true
   # No response cache: LiteLLM bypasses it for per-user Copilot OAuth (cache keys ignore caller
   # identity), so it never hits here. Savings come from provider prompt caching above.
