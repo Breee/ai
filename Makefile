@@ -2,7 +2,7 @@ SHELL := /bin/bash
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 DOCKER_COMPOSE := docker compose -f $(REPO_ROOT)/docker/compose.yaml
 CFG := $(HOME)/.config/opencode
-LINKS := agents commands opencode.jsonc skills themes tui.jsonc
+LINKS := AGENTS.md agents commands opencode.jsonc skills themes tui.jsonc
 # uniget packages; gopls and shfmt are requested upstream (uniget-org/tools#30456, #30457)
 TOOLS := agentsync opencode lite gh glab jq yq ripgrep kubectl helm argocd kustomize \
          kubeconform dyff gcx uv ruff shellcheck rtk
