@@ -3,16 +3,21 @@ REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 DOCKER_COMPOSE := docker compose -f $(REPO_ROOT)/docker/compose.yaml
 CFG := $(HOME)/.config/opencode
 LINKS := agents commands opencode.jsonc skills themes tui.jsonc
+# uniget packages; gopls and shfmt are requested upstream (uniget-org/tools#30456, #30457)
+TOOLS := agentsync opencode lite gh glab jq yq ripgrep kubectl helm argocd kustomize \
+         kubeconform dyff gcx uv ruff shellcheck rtk
 
-.PHONY: install opencode-install opencode-uninstall up down status help \
+.PHONY: setup sync install opencode-install opencode-uninstall up down status help \
         up-core up-langfuse up-otel up-ollama up-opendesign down-opendesign up-all
 
 help:
 	@echo "Available targets:"
+	@echo "  make setup            - install all dependent tools with uniget"
+	@echo "  make sync             - link opencode config (PROJECT=<path> also runs agentsync there)"
 	@echo "  make install           - bootstrap opencode and start core stack"
 	@echo "  make opencode-install  - install the opencode runtime symlinks"
 	@echo "  make opencode-uninstall- remove the opencode runtime symlinks"
-	@echo "  make up               - start core (traefik) only"
+	@echo "  make up               - start traefik, langfuse, litellm, otel-collector"
 	@echo "  make up-core          - start core (traefik)"
 	@echo "  make up-langfuse      - start langfuse stack + core"
 	@echo "  make up-otel          - start otel-collector + core"
@@ -23,6 +28,15 @@ help:
 	@echo "  make status           - show running compose services"
 
 install: opencode-install up
+
+setup:
+	@command -v uniget >/dev/null || { echo "uniget missing: https://uniget.dev"; exit 1; }
+	@command -v docker >/dev/null || { echo "docker missing: install Docker Engine first"; exit 1; }
+	uniget update
+	uniget install $(TOOLS)
+
+sync: opencode-install
+	@if [ -n "$(PROJECT)" ]; then agentsync apply -p "$(PROJECT)"; fi
 
 opencode-install: $(CFG)
 	@for f in $(LINKS); do \
@@ -46,7 +60,9 @@ opencode-uninstall:
 	  if [ -L "$$dest" ]; then rm "$$dest" && echo "  removed $$dest"; fi; \
 	done
 
-up: up-core
+up:
+	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
+	@$(DOCKER_COMPOSE) --profile core --profile langfuse --profile otel up -d
 
 up-core:
 	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
