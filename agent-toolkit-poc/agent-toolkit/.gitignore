@@ -2,7 +2,6 @@ __pycache__/
 *.pyc
 gateway/.env
 gateway/models.json
-gateway/config.yaml
 gateway/results/
 evidence/*
 !evidence/README.md

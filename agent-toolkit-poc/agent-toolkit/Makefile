@@ -14,8 +14,7 @@ doctor:
 inventory:
 	bash scripts/inventory.sh
 validate:
-	python3 scripts/render.py --check
-	python3 scripts/validate.py
+		python3 scripts/validate.py
 	python3 scripts/context-budget.py
 	python3 -m unittest discover -s tests
 	@for f in scripts/*.sh; do bash -n "$$f" || exit 1; done

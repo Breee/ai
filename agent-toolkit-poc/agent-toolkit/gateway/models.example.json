@@ -1,5 +1,0 @@
-{
-  "economy": {"model":"github_copilot/REPLACE", "litellm_credential_name":"github-copilot"},
-  "balanced": {"model":"github_copilot/REPLACE", "litellm_credential_name":"github-copilot"},
-  "expert": {"model":"github_copilot/REPLACE", "litellm_credential_name":"github-copilot"}
-}
