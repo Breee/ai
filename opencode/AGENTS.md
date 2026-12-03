@@ -84,42 +84,25 @@ Work items live in the repo's forge: `github.com` remote -> `gh`, GitLab remote 
 
 If you need a tool that is not installed, ask the user to install it. Do not write workarounds, alternative implementations, or fake solutions. State what is missing and what command to run.
 
-### 1. Think Before Coding
+### 1. Working principles
 
-- State assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them.
-- If a simpler approach exists, say so. Push back when warranted.
-- Read documentation for tools/libraries before using them. Don't guess.
+- Resolve consequential ambiguity; state assumptions. Push back when warranted.
+- Simplest correct solution; no speculative features or single-use abstractions.
+- Scoped changes: preserve unrelated code; every changed line traces to the request.
+- Define success criteria first; verify with targeted checks; loop until verified.
+- Prefer deterministic tools and bounded output; keep exact error text.
+- Read docs before using a tool or library; load only relevant skills.
+- Escalate after two failed fixes or no progress.
+- Never expose secrets or make unauthorized mutations.
+- Report verification evidence and unresolved issues.
+- Scale rigor to task complexity.
 
-### 2. Simplicity First
-
-- Minimum code that solves the problem. Nothing speculative.
-- No features beyond what was asked. No abstractions for single-use code.
-- If 200 lines could be 50, rewrite it.
-
-### 3. Surgical Changes
-
-- Touch only what you must. Match existing style.
-- Remove only imports/variables/functions your changes made unused.
-- Every changed line should trace to the user's request.
-
-### 4. Goal-Driven Execution
-
-- Define success criteria before starting. Loop until verified.
-- For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-- Don't stop after one feature. Continue the backlog until done or blocked.
-
-### 5. After Every Step
+### 2. After Every Step
 
 1. Commit — short subject line, body only if truly needed.
 2. Update docs if the change affects project documentation.
 
-### 6. After Every Feature
+### 3. After Every Feature
 
 - Code review: check for dead code, TODOs, missing error handling, security shortcuts.
 - Verify in running system: confirm behavior, empty/loading/error states.
