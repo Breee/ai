@@ -73,13 +73,5 @@ litellm_settings:
   success_callback: ["langfuse"]
   failure_callback: ["langfuse"]
   drop_params: true
-  # Response cache: exact-match only, in-process (one worker; no extra container, lost on restart).
-  # Agent turns rarely repeat verbatim, so this mostly saves repeated probes/benchmarks.
-  # Semantic caching is intentionally OFF: it serves stale answers on agentic traffic.
-  cache: true
-  cache_params:
-    type: local
-    ttl: 600
-    supported_call_types: ["acompletion", "completion"]
-    # For a cache shared across restarts: type: redis + REDIS_HOST/PORT/PASSWORD env (use a dedicated
-    # redis; the langfuse one runs with maxmemory-policy noeviction).
+  # No response cache: LiteLLM bypasses it for per-user Copilot OAuth (cache keys ignore caller
+  # identity), so it never hits here. Savings come from provider prompt caching above.
