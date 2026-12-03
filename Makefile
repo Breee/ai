@@ -32,7 +32,7 @@ install: opencode-install up
 setup:
 	@command -v uniget >/dev/null || { echo "uniget missing: https://uniget.dev"; exit 1; }
 	@command -v docker >/dev/null || { echo "docker missing: install Docker Engine first"; exit 1; }
-	uniget update
+	sudo uniget update
 	uniget install $(TOOLS)
 
 sync: opencode-install
