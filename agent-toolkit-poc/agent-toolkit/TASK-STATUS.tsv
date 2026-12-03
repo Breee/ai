@@ -6,7 +6,7 @@ F04	P0	VS Code native integration	OPEN		Review acceptance criteria
 F05	P0	Canonical roles and context budget	OPEN		Review acceptance criteria
 F06	P0	Security boundary and privacy	OPEN		Review acceptance criteria
 F07	P0	Validation and release automation	IN_PROGRESS	make validate exit 0 (20 unit tests); CI not implemented	Finish F01 lock and F07 CI
-B01	P0	Trusted scoring and fixtures	OPEN		Review acceptance criteria
+B01	P0	Trusted scoring and fixtures	IN_PROGRESS	evidence/B01/RESULT.md: 4 fixtures fail before, pass after reference repair; tamper tests on 2	Expand to 60 cases, holdouts, hashes, isolation tests
 B02	P0	Usage and cost accounting	OPEN		Review acceptance criteria
 B03	P0	Native Copilot baseline	OPEN		Review acceptance criteria
 B04	P0	Regression and optimization protocol	OPEN		Review acceptance criteria
