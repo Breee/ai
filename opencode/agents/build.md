@@ -1,0 +1,1 @@
+../../agent-toolkit-poc/agent-toolkit/.agents/roles/opencode/build.md

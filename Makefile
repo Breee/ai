@@ -13,7 +13,7 @@ TOOLS := agentsync opencode lite gh glab jq yq ripgrep kubectl helm argocd kusto
 help:
 	@echo "Available targets:"
 	@echo "  make setup            - install all dependent tools with uniget"
-	@echo "  make sync             - link opencode config (PROJECT=<path> also runs agentsync there)"
+	@echo "  make sync             - link opencode config (agents, skills, commands) into ~/.config/opencode"
 	@echo "  make install           - bootstrap opencode and start core stack"
 	@echo "  make opencode-install  - install the opencode runtime symlinks"
 	@echo "  make opencode-uninstall- remove the opencode runtime symlinks"
@@ -36,7 +36,6 @@ setup:
 	uniget install $(TOOLS)
 
 sync: opencode-install
-	@if [ -n "$(PROJECT)" ]; then agentsync apply -p "$(PROJECT)"; fi
 
 opencode-install: $(CFG)
 	@for f in $(LINKS); do \
