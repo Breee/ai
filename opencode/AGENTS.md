@@ -27,3 +27,7 @@
 - Never expose secrets or bypass security controls.
 
 Communicate concisely. Avoid unnecessary work. Answer first, no preamble or recap; detail only when asked.
+
+## Git safety
+- Never use `git commit -a` or `git add -A` in repositories you did not just edit file by file. Stage explicit paths only and run `git status` first; untracked or moved files belong to the user.
+- In GitOps repositories, never commit a deletion or move of an app folder unless the new location is committed in the same commit.
