@@ -3,7 +3,7 @@ F01	P0	Inventory and reproducibility	IN_PROGRESS	make inventory runs (2026-12-02
 F02	P0	AgentSync lifecycle	PASS	agentsync 1.53.2 scratch: sync/resync(14 skipped)/doctor/revert/clean OK, tree restored; conflicts (regular, foreign link, broken link, traversal) refused on 1.49.1	Add automated conflict regression tests
 F03	P0	OpenCode native integration	IN_PROGRESS	scratch HOME 2026-12-03: 3 roles discovered; 7 skills load via skill tool; diagnose shell write denied, build write ok; single AGENTS.md symlink; no auto MCP	Record context overhead from Langfuse traces; evidence/F03 files
 F04	P0	VS Code native integration	OPEN		Review acceptance criteria
-F05	P0	Canonical roles and context budget	OPEN		Review acceptance criteria
+F05	P0	Canonical roles and context budget	IN_PROGRESS	evidence/F05/RESULT.md: per-role input tokens measured (1 run each)	Baseline without toolkit, repeats, escalation tests
 F06	P0	Security boundary and privacy	OPEN		Review acceptance criteria
 F07	P0	Validation and release automation	IN_PROGRESS	make validate exit 0 (20 unit tests); CI not implemented	Finish F01 lock and F07 CI
 B01	P0	Trusted scoring and fixtures	IN_PROGRESS	evidence/B01/RESULT.md: 4 fixtures fail before, pass after reference repair; tamper tests on 2	Expand to 60 cases, holdouts, hashes, isolation tests
