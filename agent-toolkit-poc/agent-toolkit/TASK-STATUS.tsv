@@ -1,7 +1,7 @@
 id	priority	feature	status	evidence	next_action
 F01	P0	Inventory and reproducibility	IN_PROGRESS	make inventory runs (2026-12-02); no version lock or clean-install log yet	Finish F01 lock and F07 CI
-F02	P0	AgentSync lifecycle	OPEN		Review acceptance criteria
-F03	P0	OpenCode native integration	OPEN		Review acceptance criteria
+F02	P0	AgentSync lifecycle	PASS	agentsync 1.53.2 scratch: sync/resync(14 skipped)/doctor/revert/clean OK, tree restored; conflicts (regular, foreign link, broken link, traversal) refused on 1.49.1	Add automated conflict regression tests
+F03	P0	OpenCode native integration	IN_PROGRESS	scratch HOME 2026-12-03: 3 roles discovered; 7 skills load via skill tool; diagnose shell write denied, build write ok; single AGENTS.md symlink; no auto MCP	Record context overhead from Langfuse traces; evidence/F03 files
 F04	P0	VS Code native integration	OPEN		Review acceptance criteria
 F05	P0	Canonical roles and context budget	OPEN		Review acceptance criteria
 F06	P0	Security boundary and privacy	OPEN		Review acceptance criteria
