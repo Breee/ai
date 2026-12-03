@@ -61,7 +61,7 @@ opencode-uninstall:
 
 up:
 	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core --profile langfuse --profile otel up -d
+	@$(DOCKER_COMPOSE) --profile core --profile litellm --profile otel up -d
 
 up-core:
 	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
@@ -95,7 +95,7 @@ down-opendesign:
 
 up-all:
 	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core --profile langfuse --profile otel --profile ollama --profile opendesign up -d
+	@$(DOCKER_COMPOSE) --profile core --profile litellm --profile langfuse --profile otel --profile ollama --profile opendesign up -d
 
 down:
 	@$(DOCKER_COMPOSE) --profile core --profile langfuse --profile otel --profile ollama --profile opendesign down
