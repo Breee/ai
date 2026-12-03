@@ -1,14 +1,21 @@
-# LiteLLM proxy for the local langfuse stack. Traces go to langfuse-web (internal network).
+# LiteLLM proxy: GitHub Copilot models for each user's own GitHub login (stored in Postgres),
+# traces to Langfuse. Keys come from compose.yaml.
 model_list:
-  # Stand-in backend (litellm/backend.py): answers "pong" at once, for tracing tests without a provider.
-  - model_name: claude-stand-in
+  - model_name: github_copilot/*
     litellm_params:
-      model: openai/stand-in
-      api_base: http://litellm-backend:18101/v1
-      api_key: none
+      model: github_copilot/*
+      litellm_credential_name: github-copilot
+
+credential_list:
+  - credential_name: github-copilot
+    credential_values:
+      github_copilot_auth_type: per_user_oauth
+    credential_info:
+      custom_llm_provider: github_copilot
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
 
 litellm_settings:
   telemetry: false

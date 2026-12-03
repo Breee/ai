@@ -4,17 +4,19 @@ Purpose: stable model aliases, provider prompt caching, routing and usage accoun
 
 ## Setup
 
-1. In `gateway/`, copy `.env.example` to `.env`; `chmod 600 .env`. Set reviewed LiteLLM image (>=1.108.0 for per-user Copilot OAuth), optional `POSTGRES_IMAGE` digest, unique URL-safe hex password and `sk-` prefixed master key (`openssl rand -hex 32`). Never commit secrets.
-2. Follow the [Copilot provider guide](https://docs.litellm.ai/docs/providers/github_copilot) for authentication and allowed usage. Run `docker compose up -d`; open `http://localhost:4000/ui`. Create the example `github-copilot` credential if supported. Check release-specific credential and DB model-storage requirements; sample OAuth configuration is unverified. Use virtual client keys, not admin keys.
-3. `config.yaml` holds all LiteLLM settings (Copilot wildcard `github_copilot/*`, per-user credential, master key from env). Edit it there only. Run `docker compose up -d --force-recreate proxy`. Never silently fall back to another paid provider.
-4. Export `LITELLM_API_KEY` securely with a client key. Run `python3 probe.py --model economy --calls 3` (real billable requests). Test balanced/expert and auto if enabled. Verify streaming and tool calling in both harnesses.
-5. Manually merge `../adapters/opencode/gateway.json` into OpenCode V2 config. In VS Code use Chat: Manage Language Models > Custom Endpoint; merge `../adapters/vscode/gateway.json` entries into `chatLanguageModels.json`. Set actual context/output limits (minimum across auto candidates). Preserve existing configs and native provider.
+The LiteLLM proxy lives in the shared stack, `ai/docker/compose.yaml` (profile `langfuse`). Config: `ai/docker/litellm/config.yaml`. Nothing runs from this directory.
+
+1. Start: `docker compose -f ../../docker/compose.yaml --profile langfuse up -d litellm-postgres litellm` (run from `ai/docker`).
+2. Health: `http://litellm.localhost/health/liveliness`. Admin UI: `http://litellm.localhost/ui` (master key `sk-litellm-local`).
+3. Connect Copilot: LLM Credentials > Your connections > `github-copilot`, with your own GitHub login.
+4. Traces: LiteLLM sends each request to Langfuse (`http://langfuse.localhost`, project `vscode`).
+5. Manually merge `../adapters/opencode/gateway.json` into OpenCode V2 config. In VS Code use Chat: Manage Language Models > Custom Endpoint; merge `../adapters/vscode/gateway.json` entries into `chatLanguageModels.json`. Preserve existing configs and native provider.
 
 ## Policy and measurement
 
 Model aliases, caching and auto routing are not configured yet; add them to `config.yaml` when tested. Prefer task affinity; explicitly select expert for critical reasoning. Response/semantic cache off; provider-specific checkpoint injection not enabled. Affinity depends on client metadata. Probe emits JSONL usage only: absent fields are null; costs are estimates; verify provider cache/billing semantics. No proof of savings until measured.
 
-Loopback only. Local proxy still sends context upstream. Check DB/log redaction with synthetic markers before real use; disable request logging if needed. Add alternative upstream environment variables only via reviewed local Compose override. `docker compose down` stops services and preserves the DB.
+Reachable through traefik on `*.localhost` only. Local proxy still sends context upstream. Check DB/log redaction with synthetic markers before real use; disable request logging if needed. Add alternative upstream environment variables only via reviewed local Compose override. `docker compose down` stops services and preserves the DB.
 
 Evaluation: explicit tiers → cache probe → auto/affinity → RTK off/on. Change one variable at a time.
 

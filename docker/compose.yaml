@@ -53,31 +53,22 @@ services:
     volumes:
       - ./otelcol-config.yaml:/etc/otelcol-contrib/config.yaml:ro
 
-  litellm-backend:
-    image: docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
-    restart: unless-stopped
-    profiles: ["langfuse"]
-    command: ["python", "/backend.py"]
-    networks:
-      - langfuse
-    volumes:
-      - ./litellm/backend.py:/backend.py:ro
-    mem_limit: 64m
-    pids_limit: 64
-
   litellm:
     # Renovate updates tag and digest together
     image: ghcr.io/berriai/litellm:v1.112.0@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd
     restart: unless-stopped
     profiles: ["langfuse"]
     depends_on:
-      - litellm-backend
+      litellm-postgres:
+        condition: service_healthy
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     networks:
       - langfuse
       - proxy
     environment:
       LITELLM_MASTER_KEY: sk-litellm-local
+      DATABASE_URL: postgresql://litellm:litellm@litellm-postgres:5432/litellm
+      STORE_MODEL_IN_DB: "False"
       LANGFUSE_PUBLIC_KEY: pk-lf-vscode-local
       LANGFUSE_SECRET_KEY: sk-lf-vscode-local
       LANGFUSE_HOST: http://langfuse-web:3000
@@ -91,6 +82,26 @@ services:
       - "traefik.http.routers.litellm.rule=Host(`litellm.localhost`)"
       - "traefik.http.routers.litellm.entrypoints=web"
       - "traefik.http.services.litellm.loadbalancer.server.port=4000"
+
+  litellm-postgres:
+    image: docker.io/postgres:17
+    restart: unless-stopped
+    profiles: ["langfuse"]
+    networks:
+      - langfuse
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: litellm
+      POSTGRES_DB: litellm
+      TZ: UTC
+    volumes:
+      - litellm_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
 
   langfuse-worker:
     image: docker.langfuse.com/langfuse/langfuse-worker:4
@@ -357,6 +368,7 @@ services:
 
 volumes:
   langfuse_postgres_data:
+  litellm_postgres_data:
   langfuse_clickhouse_data:
   langfuse_clickhouse_logs:
   langfuse_minio_data:
