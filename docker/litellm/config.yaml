@@ -1,6 +1,51 @@
-# LiteLLM proxy: GitHub Copilot models for each user's own GitHub login (stored in Postgres),
-# traces to Langfuse. Keys come from compose.yaml.
+# LiteLLM proxy: GitHub Copilot per-user login (Postgres), traces to Langfuse.
+# Goal: minimal token spend. Everything you tweak lives in this file; restart with
+#   docker compose -f docker/compose.yaml --profile langfuse restart litellm
+# Docs: https://docs.litellm.ai/docs/proxy/auto_routing  https://docs.litellm.ai/docs/proxy/caching
+
 model_list:
+  # --- Tier aliases: change the model behind a tier here, clients keep the alias ---
+  - model_name: economy
+    litellm_params: &copilot {model: github_copilot/claude-haiku-4.5, litellm_credential_name: github-copilot}
+  - model_name: balanced
+    litellm_params: {model: github_copilot/claude-sonnet-4.6, litellm_credential_name: github-copilot}
+  - model_name: strong
+    litellm_params: {model: github_copilot/claude-sonnet-5, litellm_credential_name: github-copilot}
+  - model_name: expert
+    litellm_params: {model: github_copilot/claude-opus-5, litellm_credential_name: github-copilot}
+
+  # --- Auto router: cheapest adequate tier per request, no classifier call (heuristic) ---
+  - model_name: auto
+    litellm_params:
+      model: auto_router/complexity_router
+      # Provider-side prompt cache: mark the system prompt as a cache checkpoint (biggest saver for agents)
+      cache_control_injection_points:
+        - location: message
+          role: system
+      complexity_router_config:
+        tiers:
+          SIMPLE: economy
+          MEDIUM: economy
+          COMPLEX: balanced
+          REASONING: strong
+        classifier_type: heuristic          # zero-cost; "llm" adds a call per turn
+        # Hard topics always escalate (highest matched tier wins)
+        keyword_tier_rules:
+          - keywords: ["etcd", "quorum", "rbac", "security", "vulnerab", "incident", "outage"]
+            tier: REASONING
+          - keywords: ["thanks", "ok", "hello", "hi"]
+            tier: SIMPLE
+        custom_technical_keywords: [kubectl, helm, argocd, kustomize, loki, mimir, tempo, promql, logql, reconcile, finalizer]
+        # Pin each session to its first-turn model: avoids cache invalidation on tier flips
+        session_affinity: true
+        session_affinity_ttl_seconds: 3600
+        # Never send a prompt to a tier whose context window cannot hold it
+        enable_context_window_escalation: true
+        # Show which model actually answered in the response body
+        return_raw_model_name: true
+      complexity_router_default_model: economy
+
+  # --- Everything else Copilot offers, addressed as github_copilot/<model> ---
   - model_name: github_copilot/*
     litellm_params:
       model: github_copilot/*
@@ -13,6 +58,12 @@ credential_list:
     credential_info:
       custom_llm_provider: github_copilot
 
+router_settings:
+  # Keep the same deployment/session on the same upstream so provider prompt caches stay warm
+  optional_pre_call_checks: ["deployment_affinity", "session_affinity", "prompt_caching"]
+  deployment_affinity_ttl_seconds: 3600
+  num_retries: 0                # a retry re-bills the whole prompt
+
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/DATABASE_URL
@@ -21,3 +72,14 @@ litellm_settings:
   telemetry: false
   success_callback: ["langfuse"]
   failure_callback: ["langfuse"]
+  drop_params: true
+  # Response cache: exact-match only, in-process (one worker; no extra container, lost on restart).
+  # Agent turns rarely repeat verbatim, so this mostly saves repeated probes/benchmarks.
+  # Semantic caching is intentionally OFF: it serves stale answers on agentic traffic.
+  cache: true
+  cache_params:
+    type: local
+    ttl: 600
+    supported_call_types: ["acompletion", "completion"]
+    # For a cache shared across restarts: type: redis + REDIS_HOST/PORT/PASSWORD env (use a dedicated
+    # redis; the langfuse one runs with maxmemory-policy noeviction).
