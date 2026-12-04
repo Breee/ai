@@ -9,6 +9,21 @@
       "options": {
         "apiKey": "{env:OPENROUTER_API_KEY}"
       }
+    },
+    "litellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM (local)",
+      "options": {
+        "baseURL": "http://litellm.localhost/v1",
+        "apiKey": "{file:~/.passage/litellm_key}"
+      },
+      "models": {
+        "auto": { "name": "auto (complexity router)" },
+        "economy": { "name": "economy (haiku 4.5)" },
+        "balanced": { "name": "balanced (sonnet 4.6)" },
+        "strong": { "name": "strong (sonnet 5)" },
+        "expert": { "name": "expert (opus 5)" }
+      }
     }
   },
 
@@ -45,6 +60,18 @@
       "url": "https://gitlab.com/api/v4/mcp",
       "oauth": {},
       "enabled": true
+    },
+    "servers": {
+      "codegraph": {
+        "type": "local",
+        "command": [
+          "codegraph",
+          "serve",
+          "--mcp"
+        ],
+        "disabled": false,
+        "codemode": false
+      }
     }
   },
   "skills": {
