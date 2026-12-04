@@ -67,6 +67,7 @@ services:
       - proxy
     environment:
       LITELLM_MASTER_KEY: sk-litellm-local
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?export OPENROUTER_API_KEY before make up}
       DATABASE_URL: postgresql://litellm:litellm@litellm-postgres:5432/litellm
       STORE_MODEL_IN_DB: "False"
       LANGFUSE_PUBLIC_KEY: pk-lf-vscode-local
