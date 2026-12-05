@@ -23,10 +23,10 @@
                       "name": "auto (complexity router)"
               },
               "economy": {
-                      "name": "economy (haiku 4.5)"
+                      "name": "economy (haiku 5.5)"
               },
               "balanced": {
-                      "name": "balanced (sonnet 4.6)"
+                      "name": "balanced (sonnet 5.5)"
               },
               "strong": {
                       "name": "strong (sonnet 5)"
@@ -35,40 +35,40 @@
                       "name": "expert (opus 5)"
               },
               "openrouter-free/baidu/ernie-5.5-flash-preview:free": {
-                      "name": "free: baidu/ernie-5.5-flash-preview:free"
+                      "name": "OpenRouter (free): baidu/ernie-5.5-flash-preview:free"
               },
               "openrouter-free/google/gemma-4-26b-a4b-it:free": {
-                      "name": "free: google/gemma-4-26b-a4b-it:free"
+                      "name": "OpenRouter (free): google/gemma-4-26b-a4b-it:free"
               },
               "openrouter-free/google/gemma-4-31b-it:free": {
-                      "name": "free: google/gemma-4-31b-it:free"
+                      "name": "OpenRouter (free): google/gemma-4-31b-it:free"
               },
               "openrouter-free/liquid/lfm-3-1.7b:free": {
-                      "name": "free: liquid/lfm-3-1.7b:free"
+                      "name": "OpenRouter (free): liquid/lfm-3-1.7b:free"
               },
               "openrouter-free/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
-                      "name": "free: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+                      "name": "OpenRouter (free): nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
               },
               "openrouter-free/nvidia/nemotron-3-ultra-550b-a55b:free": {
-                      "name": "free: nvidia/nemotron-3-ultra-550b-a55b:free"
+                      "name": "OpenRouter (free): nvidia/nemotron-3-ultra-550b-a55b:free"
               },
               "openrouter-free/nvidia/nemotron-3.5-lightning:free": {
-                      "name": "free: nvidia/nemotron-3.5-lightning:free"
+                      "name": "OpenRouter (free): nvidia/nemotron-3.5-lightning:free"
               },
               "openrouter-free/nvidia/nemotron-3.5-super-vl:free": {
-                      "name": "free: nvidia/nemotron-3.5-super-vl:free"
+                      "name": "OpenRouter (free): nvidia/nemotron-3.5-super-vl:free"
               },
               "openrouter-free/openrouter/free": {
-                      "name": "free: openrouter/free"
+                      "name": "OpenRouter (free): openrouter/free"
               },
               "openrouter-free/particle-ai/particle-1:free": {
-                      "name": "free: particle-ai/particle-1:free"
+                      "name": "OpenRouter (free): particle-ai/particle-1:free"
               },
               "openrouter-free/recursive/flint-v1.1:free": {
-                      "name": "free: recursive/flint-v1.1:free"
+                      "name": "OpenRouter (free): recursive/flint-v1.1:free"
               },
               "openrouter-free/scaledown/toolcall:free": {
-                      "name": "free: scaledown/toolcall:free"
+                      "name": "OpenRouter (free): scaledown/toolcall:free"
               }
       }
     }

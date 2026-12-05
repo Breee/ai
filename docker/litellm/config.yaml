@@ -6,9 +6,9 @@
 model_list:
   # --- Tier aliases: change the model behind a tier here, clients keep the alias ---
   - model_name: economy
-    litellm_params: &copilot {model: github_copilot/claude-haiku-4.5, litellm_credential_name: github-copilot}
+    litellm_params: &copilot {model: github_copilot/claude-haiku-5.5, litellm_credential_name: github-copilot}
   - model_name: balanced
-    litellm_params: {model: github_copilot/claude-sonnet-4.6, litellm_credential_name: github-copilot}
+    litellm_params: {model: github_copilot/claude-sonnet-5.5, litellm_credential_name: github-copilot}
   - model_name: strong
     litellm_params: {model: github_copilot/claude-sonnet-5, litellm_credential_name: github-copilot}
   - model_name: expert
