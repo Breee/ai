@@ -1,10 +1,13 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["~/repos/github.com/Breee/ai/opencode/AGENTS.md"],
+  "instructions": [
+    "~/repos/github.com/Breee/ai/opencode/AGENTS.md"
+  ],
   "model": "litellm/economy",
   "small_model": "litellm/economy",
-  "enabled_providers": ["litellm"],
-
+  "enabled_providers": [
+    "litellm"
+  ],
   "provider": {
     "openrouter": {
       "options": {
@@ -19,61 +22,156 @@
         "apiKey": "{file:~/.passage/litellm_key}"
       },
       "models": {
-              "auto": {
-                      "name": "auto (complexity router)"
-              },
-              "economy": {
-                      "name": "economy (haiku 5.5)"
-              },
-              "balanced": {
-                      "name": "balanced (sonnet 5.5)"
-              },
-              "strong": {
-                      "name": "strong (sonnet 5)"
-              },
-              "expert": {
-                      "name": "expert (opus 5)"
-              },
-              "openrouter-free/baidu/ernie-5.5-flash-preview:free": {
-                      "name": "OpenRouter (free): baidu/ernie-5.5-flash-preview:free"
-              },
-              "openrouter-free/google/gemma-4-26b-a4b-it:free": {
-                      "name": "OpenRouter (free): google/gemma-4-26b-a4b-it:free"
-              },
-              "openrouter-free/google/gemma-4-31b-it:free": {
-                      "name": "OpenRouter (free): google/gemma-4-31b-it:free"
-              },
-              "openrouter-free/liquid/lfm-3-1.7b:free": {
-                      "name": "OpenRouter (free): liquid/lfm-3-1.7b:free"
-              },
-              "openrouter-free/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
-                      "name": "OpenRouter (free): nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
-              },
-              "openrouter-free/nvidia/nemotron-3-ultra-550b-a55b:free": {
-                      "name": "OpenRouter (free): nvidia/nemotron-3-ultra-550b-a55b:free"
-              },
-              "openrouter-free/nvidia/nemotron-3.5-lightning:free": {
-                      "name": "OpenRouter (free): nvidia/nemotron-3.5-lightning:free"
-              },
-              "openrouter-free/nvidia/nemotron-3.5-super-vl:free": {
-                      "name": "OpenRouter (free): nvidia/nemotron-3.5-super-vl:free"
-              },
-              "openrouter-free/openrouter/free": {
-                      "name": "OpenRouter (free): openrouter/free"
-              },
-              "openrouter-free/particle-ai/particle-1:free": {
-                      "name": "OpenRouter (free): particle-ai/particle-1:free"
-              },
-              "openrouter-free/recursive/flint-v1.1:free": {
-                      "name": "OpenRouter (free): recursive/flint-v1.1:free"
-              },
-              "openrouter-free/scaledown/toolcall:free": {
-                      "name": "OpenRouter (free): scaledown/toolcall:free"
-              }
+        "auto": {
+          "name": "auto (complexity router)"
+        },
+        "economy": {
+          "name": "economy (haiku 5.5)"
+        },
+        "balanced": {
+          "name": "balanced (sonnet 5.5)"
+        },
+        "strong": {
+          "name": "strong (sonnet 5)"
+        },
+        "expert": {
+          "name": "expert (opus 5)"
+        },
+        "openrouter-free/baidu/ernie-5.5-flash-preview:free": {
+          "name": "OpenRouter (free): baidu/ernie-5.5-flash-preview:free"
+        },
+        "openrouter-free/google/gemma-4-26b-a4b-it:free": {
+          "name": "OpenRouter (free): google/gemma-4-26b-a4b-it:free"
+        },
+        "openrouter-free/google/gemma-4-31b-it:free": {
+          "name": "OpenRouter (free): google/gemma-4-31b-it:free"
+        },
+        "openrouter-free/liquid/lfm-3-1.7b:free": {
+          "name": "OpenRouter (free): liquid/lfm-3-1.7b:free"
+        },
+        "openrouter-free/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
+          "name": "OpenRouter (free): nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        },
+        "openrouter-free/nvidia/nemotron-3-ultra-550b-a55b:free": {
+          "name": "OpenRouter (free): nvidia/nemotron-3-ultra-550b-a55b:free"
+        },
+        "openrouter-free/nvidia/nemotron-3.5-lightning:free": {
+          "name": "OpenRouter (free): nvidia/nemotron-3.5-lightning:free"
+        },
+        "openrouter-free/nvidia/nemotron-3.5-super-vl:free": {
+          "name": "OpenRouter (free): nvidia/nemotron-3.5-super-vl:free"
+        },
+        "openrouter-free/openrouter/free": {
+          "name": "OpenRouter (free): openrouter/free"
+        },
+        "openrouter-free/particle-ai/particle-1:free": {
+          "name": "OpenRouter (free): particle-ai/particle-1:free"
+        },
+        "openrouter-free/recursive/flint-v1.1:free": {
+          "name": "OpenRouter (free): recursive/flint-v1.1:free"
+        },
+        "openrouter-free/scaledown/toolcall:free": {
+          "name": "OpenRouter (free): scaledown/toolcall:free"
+        },
+        "github_copilot/claude-fable-5": {
+          "name": "Copilot: claude-fable-5"
+        },
+        "github_copilot/claude-fable-5.1": {
+          "name": "Copilot: claude-fable-5.1"
+        },
+        "github_copilot/claude-fable-5.2": {
+          "name": "Copilot: claude-fable-5.2"
+        },
+        "github_copilot/claude-fable-latest": {
+          "name": "Copilot: claude-fable-latest"
+        },
+        "github_copilot/claude-haiku-4.5": {
+          "name": "Copilot: claude-haiku-4.5"
+        },
+        "github_copilot/claude-haiku-5.5": {
+          "name": "Copilot: claude-haiku-5.5"
+        },
+        "github_copilot/claude-haiku-latest": {
+          "name": "Copilot: claude-haiku-latest"
+        },
+        "github_copilot/claude-opus-5": {
+          "name": "Copilot: claude-opus-5"
+        },
+        "github_copilot/claude-opus-5.5": {
+          "name": "Copilot: claude-opus-5.5"
+        },
+        "github_copilot/claude-opus-latest": {
+          "name": "Copilot: claude-opus-latest"
+        },
+        "github_copilot/claude-sonnet-5": {
+          "name": "Copilot: claude-sonnet-5"
+        },
+        "github_copilot/claude-sonnet-5.5": {
+          "name": "Copilot: claude-sonnet-5.5"
+        },
+        "github_copilot/claude-sonnet-latest": {
+          "name": "Copilot: claude-sonnet-latest"
+        },
+        "github_copilot/gemini-4-argon": {
+          "name": "Copilot: gemini-4-argon"
+        },
+        "github_copilot/gemini-4-carbon": {
+          "name": "Copilot: gemini-4-carbon"
+        },
+        "github_copilot/gemini-4-hydrogen": {
+          "name": "Copilot: gemini-4-hydrogen"
+        },
+        "github_copilot/gemini-4-neon": {
+          "name": "Copilot: gemini-4-neon"
+        },
+        "github_copilot/gpt-3.5-turbo": {
+          "name": "Copilot: gpt-3.5-turbo"
+        },
+        "github_copilot/gpt-3.5-turbo-0613": {
+          "name": "Copilot: gpt-3.5-turbo-0613"
+        },
+        "github_copilot/gpt-4": {
+          "name": "Copilot: gpt-4"
+        },
+        "github_copilot/gpt-4-0613": {
+          "name": "Copilot: gpt-4-0613"
+        },
+        "github_copilot/gpt-4-o-preview": {
+          "name": "Copilot: gpt-4-o-preview"
+        },
+        "github_copilot/gpt-4.1": {
+          "name": "Copilot: gpt-4.1"
+        },
+        "github_copilot/gpt-4.1-2025-04-14": {
+          "name": "Copilot: gpt-4.1-2025-04-14"
+        },
+        "github_copilot/gpt-4o": {
+          "name": "Copilot: gpt-4o"
+        },
+        "github_copilot/gpt-4o-2024-05-13": {
+          "name": "Copilot: gpt-4o-2024-05-13"
+        },
+        "github_copilot/gpt-4o-2024-08-06": {
+          "name": "Copilot: gpt-4o-2024-08-06"
+        },
+        "github_copilot/gpt-4o-2024-11-20": {
+          "name": "Copilot: gpt-4o-2024-11-20"
+        },
+        "github_copilot/gpt-4o-mini": {
+          "name": "Copilot: gpt-4o-mini"
+        },
+        "github_copilot/gpt-4o-mini-2024-07-18": {
+          "name": "Copilot: gpt-4o-mini-2024-07-18"
+        },
+        "github_copilot/kimi-k3": {
+          "name": "Copilot: kimi-k3"
+        },
+        "github_copilot/kimi-latest": {
+          "name": "Copilot: kimi-latest"
+        }
       }
     }
   },
-
   "agent": {
     "explore": {
       "model": "litellm/economy",
@@ -88,11 +186,14 @@
       "fallback_models": []
     }
   },
-
   "mcp": {
     "playwright": {
       "type": "local",
-      "command": ["/usr/local/bin/npx", "-y", "@playwright/mcp"],
+      "command": [
+        "/usr/local/bin/npx",
+        "-y",
+        "@playwright/mcp"
+      ],
       "enabled": true
     },
     "gitlab": {
@@ -136,4 +237,3 @@
     "opencode-runtime-fallback"
   ]
 }
-
