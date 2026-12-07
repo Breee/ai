@@ -53,5 +53,4 @@ Free model stack using OpenCode Zen. Copilot only as last resort. Updated via `/
 | Plugin | Purpose |
 |--------|---------|
 | `@tarquinen/opencode-dcp` | DCP integration |
-| `opencode-runtime-fallback` | Per-agent fallback chains on 429/5xx errors |
 | `@renjfk/opencode-voice` | TTS/STT with Piper + Ollama |

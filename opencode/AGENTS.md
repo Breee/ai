@@ -21,6 +21,11 @@
 - Never weaken tests or safeguards merely to pass validation.
 - Report results, verification evidence, uncertainty, and unresolved issues.
 
+## Debug
+- For errors and failures, load the `debug-trace` skill. Search upstream issues for the exact error string first, then identify the error and read the source (codegraph if indexed).
+- Keep tracing until the root cause is proven; do not stop to ask whether to continue.
+- AI/LLM/opencode config lives in `~/repos/github.com/Breee/ai`, regardless of the current project.
+
 ## Operate
 - Diagnose live systems read-only first. Verify targets before consequential actions.
 - Respect declarative sources of truth and authorization boundaries. Require explicit authorization for production mutations.

@@ -5,7 +5,6 @@
   "plugin": [
     "@tarquinen/opencode-dcp@latest",
     "opencode-free-fleet",
-    "opencode-runtime-fallback",
     "opencode-task-router",
     "opencode-scheduler",
     "@renjfk/opencode-voice",

@@ -233,7 +233,6 @@
   },
   "plugin": [
     "@tarquinen/opencode-dcp@latest",
-    "opencode-snip@latest",
-    "opencode-runtime-fallback"
+    "opencode-snip@latest"
   ]
 }
