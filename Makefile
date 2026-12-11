@@ -1,21 +1,27 @@
 SHELL := /bin/bash
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-DOCKER_COMPOSE := docker compose -f $(REPO_ROOT)/docker/compose.yaml
+TRAEFIK_LAN_IP := $(shell ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($$i == "src") {print $$(i + 1); exit}}')
+DOCKER_COMPOSE = TRAEFIK_LAN_IP="$(or $(TRAEFIK_LAN_IP),$(error Cannot detect host IPv4 address; set TRAEFIK_LAN_IP explicitly))" docker compose -f $(REPO_ROOT)/docker/compose.yaml
 CFG := $(HOME)/.config/opencode
-LINKS := AGENTS.md agents commands opencode.jsonc skills themes tui.jsonc
+AICTX_REPO ?= $(abspath $(REPO_ROOT)/../aictx)
+AICTX_CFG := $(HOME)/.config/aictx
+AICTX := $(HOME)/.local/bin/aictx
+CONTEXT ?= local
+LINKS := AGENTS.md agents commands skills themes tui.jsonc
 # uniget packages; gopls and shfmt are requested upstream (uniget-org/tools#30456, #30457)
 TOOLS := agentsync opencode lite gh glab jq yq ripgrep kubectl helm argocd kustomize \
          kubeconform dyff gcx uv ruff shellcheck rtk
 
-.PHONY: setup sync install opencode-install opencode-uninstall up down status help \
+.PHONY: setup sync install aictx-install opencode-install opencode-uninstall up down status help \
         up-core up-langfuse up-otel up-ollama up-opendesign down-opendesign up-all
 
 help:
 	@echo "Available targets:"
 	@echo "  make setup            - install all dependent tools with uniget"
-	@echo "  make sync             - link opencode config (agents, skills, commands) into ~/.config/opencode"
+	@echo "  make sync             - link opencode assets and generate config with aictx (CONTEXT=local)"
 	@echo "  make install           - bootstrap opencode and start core stack"
 	@echo "  make opencode-install  - install the opencode runtime symlinks"
+	@echo "  make aictx-install     - build local aictx checkout and link its workspace"
 	@echo "  make opencode-uninstall- remove the opencode runtime symlinks"
 	@echo "  make up               - start traefik, langfuse, litellm, otel-collector"
 	@echo "  make up-core          - start core (traefik)"
@@ -37,7 +43,31 @@ setup:
 
 sync: opencode-install
 
-opencode-install: $(CFG)
+aictx-install:
+	@command -v lite >/dev/null || { echo "lite missing: install with uniget install lite"; exit 1; }
+	$(MAKE) -C "$(AICTX_REPO)" build
+	@mkdir -p "$(HOME)/.local/bin" "$(HOME)/.config"
+	install -m 0755 "$(AICTX_REPO)/bin/aictx" "$(AICTX)"
+	@set -e; if [ -L "$(AICTX_CFG)" ] && [ "$$(readlink "$(AICTX_CFG)")" = "$(REPO_ROOT)/opencode" ]; then \
+	  echo "  skip aictx workspace (symlink exists)"; \
+	else \
+	  if [ -e "$(AICTX_CFG)" ] || [ -L "$(AICTX_CFG)" ]; then \
+	    mv -T --backup=numbered "$(AICTX_CFG)" "$(AICTX_CFG).aictx.bak"; \
+	    echo "  backed up aictx workspace to $(AICTX_CFG).aictx.bak"; \
+	  fi; \
+	  ln -s "$(REPO_ROOT)/opencode" "$(AICTX_CFG)"; \
+	fi
+	@mkdir -p "$(REPO_ROOT)/opencode/contexts"
+	@if [ ! -f "$(REPO_ROOT)/opencode/aictx.yaml" ]; then \
+	  printf 'base: opencode.jsonc\ntarget: ~/.config/opencode/opencode.jsonc\n' > "$(REPO_ROOT)/opencode/aictx.yaml"; \
+	  echo "  created opencode/aictx.yaml"; \
+	fi
+	@if [ ! -f "$(REPO_ROOT)/opencode/contexts/local.yaml" ]; then \
+	  printf 'description: local LiteLLM gateway\nprovider:\n  litellm:\n    base_url: http://litellm.localhost/v1\n    auth: lite\n' > "$(REPO_ROOT)/opencode/contexts/local.yaml"; \
+	  echo "  created opencode/contexts/local.yaml (edit base_url if your gateway differs)"; \
+	fi
+
+opencode-install: $(CFG) aictx-install
 	@for f in $(LINKS); do \
 	  src="$(REPO_ROOT)/opencode/$$f"; dest="$(CFG)/$$f"; \
 	  if [ -L "$$dest" ]; then \
@@ -51,6 +81,7 @@ opencode-install: $(CFG)
 	@[ -f "$(CFG)/dcp.jsonc" ] || printf '{"$$schema":"https://raw.githubusercontent.com/Opencode-DCP/opencode-dynamic-context-pruning/master/dcp.schema.json"}\n' > "$(CFG)/dcp.jsonc"
 	@[ -f "$(CFG)/package.json" ] || printf '{"dependencies":{"@opencode-ai/plugin":"1.18.21"}}\n' > "$(CFG)/package.json"
 	@cd "$(CFG)" && npm install --silent || true
+	@"$(AICTX)" switch "$(CONTEXT)"
 	@echo "done — restart opencode to pick up changes"
 
 opencode-uninstall:
@@ -79,7 +110,7 @@ up-ollama:
 	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
 	@$(DOCKER_COMPOSE) --profile core --profile ollama up -d
 	@echo "Waiting for ollama to be healthy..."
-	@until docker compose -f $(REPO_ROOT)/docker/compose.yaml exec ollama ollama list >/dev/null 2>&1; do sleep 2; done
+	@until $(DOCKER_COMPOSE) exec ollama ollama list >/dev/null 2>&1; do sleep 2; done
 	@echo "Ollama ready."
 
 up-opendesign:

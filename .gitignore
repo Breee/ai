@@ -1,1 +1,8 @@
 docker/.env
+
+# Machine-only: not part of the portable repo.
+bin/ai-context
+config/
+opencode/aictx.yaml
+opencode/contexts/
+
