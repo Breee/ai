@@ -1,7 +1,6 @@
 ---
 description: "GitLab writer. Commits, pushes, triggers pipelines, uses glab MCP."
 mode: subagent
-model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
 permission:
   edit:
     "*.md": allow

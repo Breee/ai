@@ -26,7 +26,11 @@ Agents, skills and the global `AGENTS.md` live in `../.agents/` and are shared w
 
 ## Models
 
-All models go through the `litellm` provider of the active aictx context. `model` and `small_model` use the `litellm/economy` alias; `opencode.jsonc` lists the gateway aliases, and aictx adds every model the gateway serves (`GET /v1/models`) at switch time. Tokens come from `lite` via aictx; no provider API keys live in this config.
+The base sets no models or providers. Each context decides:
+- **LiteLLM context** (`provider:` set): aictx lists exactly the models the gateway serves (`GET /v1/models`) and enables only that provider. Every model must be defined in LiteLLM. Set `model`/`small_model` (and agent models) under `overrides:` in the context.
+- **Context without `provider:`**: opencode's default providers (opencode, GitHub Copilot, ...) stay visible.
+
+Tokens come from `lite` via aictx; no provider API keys live in this config.
 
 ## Plugins
 

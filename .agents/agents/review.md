@@ -1,7 +1,6 @@
 ---
 description: "Read-only review of a change against an issue's GOOD/DONE. Use before closing an issue."
 mode: subagent
-model: opencode/deepseek-v4.1-flash-free
 permission:
   edit: deny
   bash:

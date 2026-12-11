@@ -1,7 +1,6 @@
 ---
 description: "Fast, read-only exploration for understanding a codebase or config quickly."
 mode: subagent
-model: opencode/nemotron-3.5-lightning-free
 permission:
   edit: deny
   bash: deny

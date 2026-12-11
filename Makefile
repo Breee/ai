@@ -1,7 +1,6 @@
 SHELL := /bin/bash
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-TRAEFIK_LAN_IP := $(shell ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($$i == "src") {print $$(i + 1); exit}}')
-DOCKER_COMPOSE = TRAEFIK_LAN_IP="$(or $(TRAEFIK_LAN_IP),$(error Cannot detect host IPv4 address; set TRAEFIK_LAN_IP explicitly))" docker compose -f $(REPO_ROOT)/docker/compose.yaml
+DOCKER_COMPOSE = docker compose -f $(REPO_ROOT)/docker/compose.yaml
 CFG := $(HOME)/.config/opencode
 AICTX_REPO ?= $(abspath $(REPO_ROOT)/../aictx)
 AICTX_CFG := $(HOME)/.config/aictx
@@ -16,22 +15,21 @@ TOOLS := agentsync opencode lite gh glab jq yq ripgrep kubectl helm argocd kusto
          kubeconform dyff gcx uv ruff shellcheck rtk
 
 .PHONY: shared-install setup sync install aictx-install opencode-install opencode-uninstall up down status help \
-        up-core up-langfuse up-otel up-ollama up-opendesign down-opendesign up-all
+        up-langfuse up-otel up-ollama up-opendesign down-opendesign up-all
 
 help:
 	@echo "Available targets:"
 	@echo "  make setup            - install all dependent tools with uniget"
 	@echo "  make sync             - link opencode assets and generate config with aictx (CONTEXT=local)"
-	@echo "  make install           - bootstrap opencode and start core stack"
+	@echo "  make install           - bootstrap opencode and start litellm stack"
 	@echo "  make opencode-install  - install the opencode runtime symlinks"
 	@echo "  make aictx-install     - build local aictx checkout and link its workspace"
 	@echo "  make opencode-uninstall- remove the opencode runtime symlinks"
-	@echo "  make up               - start traefik, langfuse, litellm, otel-collector"
-	@echo "  make up-core          - start core (traefik)"
-	@echo "  make up-langfuse      - start langfuse stack + core"
-	@echo "  make up-otel          - start otel-collector + core"
-	@echo "  make up-ollama        - start ollama + core (pulls models on first run)"
-	@echo "  make up-opendesign    - start open-design + core + ollama"
+	@echo "  make up               - start litellm, otel-collector (needs traefik from Breee/stack)"
+	@echo "  make up-langfuse      - start langfuse stack"
+	@echo "  make up-otel          - start otel-collector"
+	@echo "  make up-ollama        - start ollama (pulls models on first run)"
+	@echo "  make up-opendesign    - start open-design + ollama"
 	@echo "  make up-all           - start everything"
 	@echo "  make down             - stop the docker stack"
 	@echo "  make status           - show running compose services"
@@ -106,24 +104,20 @@ opencode-uninstall:
 	done
 
 up:
-	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core --profile litellm --profile otel up -d
-
-up-core:
-	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core up -d
+	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
+	@$(DOCKER_COMPOSE) --profile litellm --profile otel up -d
 
 up-langfuse:
-	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core --profile langfuse up -d
+	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
+	@$(DOCKER_COMPOSE) --profile langfuse up -d
 
 up-otel:
-	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core --profile otel up -d
+	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
+	@$(DOCKER_COMPOSE) --profile otel up -d
 
 up-ollama:
-	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core --profile ollama up -d
+	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
+	@$(DOCKER_COMPOSE) --profile ollama up -d
 	@echo "Waiting for ollama to be healthy..."
 	@until $(DOCKER_COMPOSE) exec ollama ollama list >/dev/null 2>&1; do sleep 2; done
 	@echo "Ollama ready."
@@ -140,14 +134,14 @@ down-opendesign:
 	@pkill -f "cli.js.*--no-open.*--port 7456" 2>/dev/null && echo "OpenDesign stopped" || echo "OpenDesign not running"
 
 up-all:
-	@docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-	@$(DOCKER_COMPOSE) --profile core --profile litellm --profile langfuse --profile otel --profile ollama --profile opendesign up -d
+	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
+	@$(DOCKER_COMPOSE) --profile litellm --profile langfuse --profile otel --profile ollama --profile opendesign up -d
 
 down:
-	@$(DOCKER_COMPOSE) --profile core --profile langfuse --profile otel --profile ollama --profile opendesign down
+	@$(DOCKER_COMPOSE) --profile langfuse --profile otel --profile ollama --profile opendesign down
 
 status:
-	@$(DOCKER_COMPOSE) --profile core --profile langfuse --profile otel --profile ollama --profile opendesign ps
+	@$(DOCKER_COMPOSE) --profile langfuse --profile otel --profile ollama --profile opendesign ps
 
 $(CFG):
 	@mkdir -p "$@"

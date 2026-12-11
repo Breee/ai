@@ -1,7 +1,6 @@
 ---
 description: "Cheap lookup of installed vs latest release versions for CLI tools. Reports outdated tools."
 mode: subagent
-model: opencode/nemotron-3.5-lightning-free
 permission:
   edit: deny
   bash:

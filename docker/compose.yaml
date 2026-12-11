@@ -1,35 +1,8 @@
 name: langfuse
 
-services:
-  traefik:
-    image: "traefik:v3"
-    container_name: "traefik"
-    profiles: ["core", "langfuse", "otel", "ollama", "nginx", "opendesign"]
-    command:
-      #- "--log.level=DEBUG"
-      - "--api.insecure=true"
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
-      - "--providers.file.directory=/etc/traefik/dynamic"
-      - "--providers.file.watch=true"
-      - "--entryPoints.web.address=:80"
-      - "--entryPoints.websecure.address=:443"
-    ports:
-      - "127.0.0.1:80:80"
-      # HTTPS for *.local apps, LAN only: set TRAEFIK_LAN_IP to the host's LAN address
-      - "${TRAEFIK_LAN_IP:-127.0.0.1}:443:443"
-    volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock:ro"
-      - "./traefik/dynamic:/etc/traefik/dynamic:ro"
-      - "../../kellerkind/local/certs:/certs:ro"
-    networks:
-      - proxy
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`traefik.localhost`)"
-      - "traefik.http.routers.traefik.entrypoints=web"
-      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+# Assumes the external `proxy` network and traefik from github.com/Breee/stack.
 
+services:
   nginx:
     image: "nginx:latest"
     profiles: ["nginx"]

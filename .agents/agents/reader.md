@@ -1,7 +1,6 @@
 ---
 description: "Read-only agent. K8s read access + GitLab read access."
 mode: subagent
-model: openrouter/nvidia/nemotron-3.5-lightning:free
 permission:
   edit:
     "*": deny
