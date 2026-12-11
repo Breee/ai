@@ -1,7 +1,0 @@
-__pycache__/
-*.pyc
-gateway/.env
-gateway/models.json
-gateway/results/
-evidence/*
-!evidence/README.md

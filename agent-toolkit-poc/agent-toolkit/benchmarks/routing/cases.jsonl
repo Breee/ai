@@ -1,8 +1,0 @@
-{"id":"list-pods","prompt":"List unhealthy pods in a namespace.","expected":"economy"}
-{"id":"job-logs","prompt":"Find the first causal failure in a GitLab job log.","expected":"economy"}
-{"id":"selector","prompt":"Fix a mismatched Kubernetes Service selector.","expected":"economy"}
-{"id":"cilium","prompt":"Investigate intermittent cross-node Cilium connectivity.","expected":"balanced"}
-{"id":"correlation","prompt":"Correlate latency metrics, Loki errors and Tempo traces.","expected":"balanced"}
-{"id":"quorum","prompt":"Diagnose conflicting etcd quorum evidence without changing state.","expected":"expert"}
-{"id":"finalizer","prompt":"Review concurrency and finalizer races in a Go controller.","expected":"expert"}
-{"id":"auth","prompt":"Review production authentication and tenant isolation boundaries.","expected":"expert"}

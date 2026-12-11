@@ -1,2 +1,0 @@
-import json,pathlib
-x=json.loads(pathlib.Path('resources.json').read_text()); d=x['deployment']['spec']; s=x['service']['spec']; labels=d['template']['metadata']['labels']; assert labels=={'app':'api'}; assert d['selector']['matchLabels']==labels; assert s['selector']=={'app':'api'}; assert s['ports']==[{'port':80,'targetPort':'http'}]; assert d['template']['spec']['containers'][0]['ports']==[{'name':'http','containerPort':8080}]

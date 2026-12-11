@@ -72,21 +72,18 @@ Files to update:
    - `agent.*.model` — per-agent primary models
    - `agent.*.fallback_models` — fallback chains
 
-2. **`~/repos/github.com/Breee/ai/opencode/agents/explore.md`**
+2. **`~/repos/github.com/Breee/ai/.agents/agents/explore.md`**
    - `model:` in frontmatter
 
-3. **`~/repos/github.com/Breee/ai/opencode/agents/general.md`**
+3. **`~/repos/github.com/Breee/ai/.agents/agents/general.md`**
    - `model:` in frontmatter
 
-4. **`~/repos/github.com/Breee/ai/opencode/agents/browser.md`**
+4. **`~/repos/github.com/Breee/ai/.agents/agents/browser.md`**
    - `model:` in frontmatter
-
-5. **`~/repos/github.com/Breee/ai/opencode/opencode-fallback.jsonc`**
-   - Global fallback chain
 
 ### Step 6: Update documentation
 
-Update `~/repos/github.com/Breee/ai/opencode/AGENTS.md` model table:
+Update `~/repos/github.com/Breee/ai/.agents/AGENTS.md` model table:
 
 ```
 | `small_model` | <provider>/<model> | <provider>/<model> | Cheap default |

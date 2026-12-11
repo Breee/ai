@@ -1,1 +1,0 @@
-{"harness": "example", "model": "example", "variant": "baseline", "pass": true, "input_uncached": 100, "input_cached": 0, "output": 20, "cost": 0.001, "seconds": 1, "billing_unit": "USD", "suite": "example", "run_id": "example-1"}
