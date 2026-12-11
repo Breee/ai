@@ -7,12 +7,15 @@ AICTX_REPO ?= $(abspath $(REPO_ROOT)/../aictx)
 AICTX_CFG := $(HOME)/.config/aictx
 AICTX := $(HOME)/.local/bin/aictx
 CONTEXT ?= local
-LINKS := AGENTS.md agents commands skills themes tui.jsonc
+LINKS := commands themes tui.jsonc
+SHARED := $(REPO_ROOT)/.agents
+# tool dir -> instructions file name
+TOOLDIRS := $(HOME)/.config/opencode:AGENTS.md $(HOME)/.copilot:copilot-instructions.md
 # uniget packages; gopls and shfmt are requested upstream (uniget-org/tools#30456, #30457)
 TOOLS := agentsync opencode lite gh glab jq yq ripgrep kubectl helm argocd kustomize \
          kubeconform dyff gcx uv ruff shellcheck rtk
 
-.PHONY: setup sync install aictx-install opencode-install opencode-uninstall up down status help \
+.PHONY: shared-install setup sync install aictx-install opencode-install opencode-uninstall up down status help \
         up-core up-langfuse up-otel up-ollama up-opendesign down-opendesign up-all
 
 help:
@@ -41,7 +44,19 @@ setup:
 	sudo uniget update
 	sudo uniget install $(TOOLS)
 
-sync: opencode-install
+sync: shared-install opencode-install
+
+# Link the shared .agents/ content into each tool's global dir.
+shared-install:
+	@set -e; for td in $(TOOLDIRS); do \
+	  d=$${td%%:*}; inst=$${td##*:}; mkdir -p "$$d/agents" "$$d/skills"; \
+	  for x in agents skills; do [ -L "$$d/$$x" ] && rm "$$d/$$x" && mkdir -p "$$d/$$x"; done; \
+	  ln -sfn "$(SHARED)/AGENTS.md" "$$d/$$inst"; \
+	  for f in $(SHARED)/agents/*.md; do [ "$$(basename $$f)" = README.md ] || ln -sfn "$$f" "$$d/agents/"; done; \
+	  for s in $(SHARED)/skills/*/; do ln -sfn "$${s%/}" "$$d/skills/"; done; \
+	  find "$$d/agents" "$$d/skills" -maxdepth 1 -xtype l -delete; \
+	  echo "  linked shared agents/skills/instructions into $$d"; \
+	done
 
 aictx-install:
 	@command -v lite >/dev/null || { echo "lite missing: install with uniget install lite"; exit 1; }

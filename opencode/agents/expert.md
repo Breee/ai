@@ -1,1 +1,0 @@
-../../agent-toolkit-poc/agent-toolkit/.agents/roles/opencode/expert.md
