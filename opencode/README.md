@@ -1,12 +1,14 @@
 # opencode
 
-Personal opencode config and docs. This directory is the source of truth; `~/.config/opencode` only holds symlinks back here (`make sync`).
+Personal opencode config and docs. This directory is the source of truth; `make sync` links assets into `~/.config/opencode` and generates its runtime config through aictx.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `opencode.jsonc` | Config (global via symlink) |
+| `opencode.jsonc` | Shared base for aictx-generated runtime config |
+| `aictx.yaml` | aictx workspace settings (machine-only, gitignored) |
+| `contexts/` | LiteLLM gateways, per-context token refresh (machine-only, gitignored) |
 | `tui.jsonc` | TUI settings (global via symlink) |
 | `themes/` | Custom themes (global via symlink) |
 | `AGENTS.md` | Instructions loaded into every session |
@@ -22,6 +24,8 @@ Personal opencode config and docs. This directory is the source of truth; `~/.co
 - Edit files here, not under `~/.config/opencode`.
 - Prefer new agent/command/skill files over inlining them in `opencode.jsonc`.
 - Restart opencode after config, agent, skill, or plugin changes.
+- Use `aictx switch local` or `aictx switch <name>` to switch gateways and refresh expired tokens; `make sync` defaults to local (`CONTEXT=<name>` overrides it).
+- `aictx.yaml` and `contexts/*.yaml` are machine-only (gitignored): they can hold internal hostnames. `make sync` scaffolds `aictx.yaml` and a starter `contexts/local.yaml` on a fresh machine; add more contexts by hand and `aictx login <name>`.
 - Mastery agents live in the mastery repo under `.opencode/agents/`, not here.
 
 ## Model Setup
