@@ -21,11 +21,11 @@ help:
 	@echo "Available targets:"
 	@echo "  make setup            - install all dependent tools with uniget"
 	@echo "  make sync             - link opencode assets and generate config with aictx (CONTEXT=local)"
-	@echo "  make install           - bootstrap opencode and start litellm stack"
+	@echo "  make install           - bootstrap opencode and start the compose stack"
 	@echo "  make opencode-install  - install the opencode runtime symlinks"
 	@echo "  make aictx-install     - build local aictx checkout and link its workspace"
 	@echo "  make opencode-uninstall- remove the opencode runtime symlinks"
-	@echo "  make up               - start litellm, otel-collector (needs traefik from Breee/stack)"
+	@echo "  make up               - start otel-collector (litellm runs in the Breee/stack kind cluster)"
 	@echo "  make up-langfuse      - start langfuse stack"
 	@echo "  make up-otel          - start otel-collector"
 	@echo "  make up-ollama        - start ollama (pulls models on first run)"
@@ -105,7 +105,7 @@ opencode-uninstall:
 
 up:
 	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
-	@$(DOCKER_COMPOSE) --profile litellm --profile otel up -d
+	@$(DOCKER_COMPOSE) --profile otel up -d
 
 up-langfuse:
 	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
@@ -135,7 +135,7 @@ down-opendesign:
 
 up-all:
 	@docker network inspect proxy >/dev/null 2>&1 || { echo "proxy network missing: start traefik from github.com/Breee/stack"; exit 1; }
-	@$(DOCKER_COMPOSE) --profile litellm --profile langfuse --profile otel --profile ollama --profile opendesign up -d
+	@$(DOCKER_COMPOSE) --profile langfuse --profile otel --profile ollama --profile opendesign up -d
 
 down:
 	@$(DOCKER_COMPOSE) --profile langfuse --profile otel --profile ollama --profile opendesign down

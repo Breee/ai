@@ -7,6 +7,7 @@ Bootstraps and syncs global AI settings: shared agents/skills/instructions, Lite
 | Path | What |
 |---|---|
 | `docker/compose.yaml` | all services: traefik, nginx, langfuse stack, otel-collector |
+| `k8s/litellm/` | LiteLLM (values + Postgres) for the Breee/stack kind cluster; Argo CD deploys it to `litellm.localhost` |
 | `.vscode/settings.json` | Copilot OTel export → Langfuse |
 | `.vscode/mcp.json` | Langfuse MCP (self-hosted + docs) |
 | `bin/lf-session` | Resolve a Langfuse sessionId → VS Code workspace/transcript |
