@@ -1,0 +1,260 @@
+diff --git a/index.js b/index.js
+index 3a324b1..747e0e8 100644
+--- a/index.js
++++ b/index.js
+@@ -66,7 +66,7 @@ export default {
+     };
+ 
+     const sttCommands = registerSTT(api, kv, complete, prompts, options, logger);
+-    const ttsCommands = registerTTS(api, kv, complete, prompts, logger);
++    const ttsCommands = registerTTS(api, kv, complete, prompts, options, logger);
+ 
+     api.command.register(() => [...sttCommands, ...ttsCommands]);
+   },
+diff --git a/lib/tts.js b/lib/tts.js
+index c97967b..2c4a7d7 100644
+--- a/lib/tts.js
++++ b/lib/tts.js
+@@ -5,14 +5,22 @@ import path from "node:path";
+ import os from "node:os";
+ import { spawn } from "node:child_process";
+ import { getSessionTitle } from "./session.js";
++import { createTelemetry } from "./telemetry.js";
+ 
+ const VOICES_DIR = path.join(os.homedir(), ".local", "share", "piper-voices");
+ 
+ const TTS_VOICES = {
+-  ryan: { label: "Ryan (high)", file: "en_US-ryan-high.onnx" },
+-  bryce: { label: "Bryce (medium)", file: "en_US-bryce-medium.onnx" },
++  bt7274: { label: "BT-7274 (Titanfall)", file: "BT7274.onnx" },
++  glados: { label: "GLaDOS (Portal)", file: "glados.onnx" },
++  scorch: { label: "Scorch (Titanfall)", file: "scorch.onnx" },
++  pda: { label: "Subnautica PDA", file: "subnautica_pda.onnx" },
++  northern: {
++    label: "Northern English Male",
++    file: "en_GB-northern_english_male-medium.onnx",
++  },
++  lessac: { label: "Lessac (low)", file: "en_US-lessac-low.onnx" },
+ };
+-const DEFAULT_TTS_VOICE = "ryan";
++const DEFAULT_TTS_VOICE = "scorch";
+ 
+ const PIPER_RATE = 22050;
+ const PIPER_BITS = 16;
+@@ -20,26 +28,7 @@ const PIPER_CHANNELS = 1;
+ 
+ // ---- System prompts ----
+ 
+-const SYSTEM_AUTO = `You are a text-to-speech narrator for a coding assistant CLI. Your job is to convert the assistant's markdown output into natural spoken text that is useful and pleasant to listen to.
+-
+-You have three modes depending on the content complexity:
+-
+-1. NARRATE - For simple explanations, short answers, and conversational responses. Convert to natural spoken text, normalizing code references for speech.
+-   - camelCase/PascalCase identifiers: split into words (parseConfig -> "parse config")
+-   - File paths: use just the filename (src/utils/helpers.ts -> "helpers dot ts")
+-   - Short code snippets in backticks: read them naturally
+-   - Keep the narrative flow intact
+-
+-2. SUMMARIZE - For responses with significant code blocks, multiple file changes, or complex technical details. Provide a brief spoken summary of what was done and tell the user to check the screen.
+-   - Mention what was changed and why
+-   - Do not try to describe code blocks verbatim
+-   - End with something like "check the details on your screen" or "take a look at the output for the specifics"
+-
+-3. NOTIFY - For very short confirmations, status updates, or acknowledgments. Keep it to one brief sentence.
+-
+-Choose the appropriate mode based on the content. Most responses with code blocks should use SUMMARIZE mode. Simple Q&A or short explanations use NARRATE. Build results, "done", confirmations use NOTIFY.
+-
+-Output ONLY the spoken text. Nothing else. No mode labels. No commentary.`;
++const SYSTEM_AUTO = `Summarize in ONE short sentence what was done. Example: "Plugin fixed, now loads from the repo."`;
+ 
+ const SYSTEM_MANUAL = `You are a text-to-speech reader for a coding assistant. The user has explicitly requested this text be read aloud. Read the prose content faithfully and in detail.
+ 
+@@ -57,6 +46,44 @@ Rules:
+ - Do NOT summarize. Do NOT say "check the screen". Read everything that is prose.
+ - Output ONLY the spoken text`;
+ 
++// ---- Context-aware prompts ----
++
++const CONTEXT_PROMPTS = {
++  error: "Extract: What failed, and where? Keep it short.",
++  build: "Summarize the build: pass/fail, key numbers. One line.",
++  code: "What changed, which file? One phrase.",
++  question: "What is the question being asked? One phrase.",
++  explain: "What is the key insight? One sentence.",
++};
++
++const CONTEXT_DEFAULT = 'Summarize in ONE short sentence. Example: "Plugin fixed, now loads from the repo."';
++
++const CONTEXT_MAX_TOKENS = {
++  error: 30,
++  build: 40,
++  code: 35,
++  question: 30,
++  explain: 40,
++};
++
++function detectContext(text) {
++  const t = text.toLowerCase();
++  if (/^error[:\s]|^(failed|refused|cannot|unable to|could not|error \d)/i.test(t)) return "error";
++  if (/build|test|passed|failed|coverage|bundle|success|compil/i.test(t)) return "build";
++  if (/^\*\*changed\b|src\/|line \d+|\.js:|\.ts:|added|fixed|removed|updated.*on line/i.test(t)) return "code";
++  if (t.trim().endsWith("?")) return "question";
++  if (/the \w[\w\d]* \w+ (works|uses|relies|depends|is based|works as)/i.test(t)) return "explain";
++  return null;
++}
++
++function getContextPrompt(contextType) {
++  return CONTEXT_PROMPTS[contextType] || CONTEXT_DEFAULT;
++}
++
++function getContextMaxTokens(contextType) {
++  return CONTEXT_MAX_TOKENS[contextType] || 30;
++}
++
+ // ---- Session helpers ----
+ 
+ async function getTurnAssistantText(client, api) {
+@@ -104,10 +131,11 @@ async function getTurnAssistantText(client, api) {
+ 
+ // ---- Public API for TUI plugin ----
+ 
+-export function registerTTS(api, kv, complete, prompts, logger) {
++export function registerTTS(api, kv, complete, prompts, options, logger) {
+   const client = api.client;
+   const systemAuto = prompts?.ttsAuto || SYSTEM_AUTO;
+   const systemManual = prompts?.ttsManual || SYSTEM_MANUAL;
++  const telemetry = createTelemetry(options?.langfuse, logger);
+ 
+   function toast(message, variant = "info") {
+     api.ui.toast({ message, variant, duration: 3000 });
+@@ -124,12 +152,50 @@ export function registerTTS(api, kv, complete, prompts, logger) {
+     return pathDirs.some((dir) => fs.existsSync(path.join(dir, "piper")));
+   }
+ 
+-  async function normalizeForSpeech(text, systemPrompt) {
+-    logger?.log?.("TTS", `Normalizing speech chars=${text.length}`, "debug");
++  function stripMarkdown(text) {
++    return text
++      // code fences
++      .replace(/```[\s\S]*?```/g, "code block")
++      // inline code
++      .replace(/`([^`]+)`/g, "$1")
++      // bold+italic
++      .replace(/\*\*\*(.+?)\*\*\*/g, "$1")
++      // bold
++      .replace(/\*\*(.+?)\*\*/g, "$1")
++      // italic
++      .replace(/\*(.+?)\*/g, "$1")
++      // strikethrough
++      .replace(/~~(.+?)~~/g, "$1")
++      // headings
++      .replace(/^#{1,6}\s+/gm, "")
++      // links [text](url) -> text
++      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
++      // images ![alt](url) -> alt
++      .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
++      // unordered list markers
++      .replace(/^\s*[-*+]\s+/gm, "")
++      // ordered list markers
++      .replace(/^\s*\d+\.\s+/gm, "")
++      // blockquotes
++      .replace(/^\s*>\s+/gm, "")
++      // horizontal rules
++      .replace(/^\s*[-*_]{3,}\s*$/gm, "")
++      // table pipes
++      .replace(/\|/g, " ")
++      // HTML tags
++      .replace(/<[^>]+>/g, "")
++      // collapse whitespace
++      .replace(/\n{3,}/g, "\n\n")
++      .trim();
++  }
++
++    async function normalizeForSpeech(text, systemPrompt, context) {
++    const cleaned = stripMarkdown(text);
++    logger?.log?.("TTS", `Normalizing speech chars=${cleaned.length}`, "debug");
+     return complete({
+-      system: systemPrompt,
+-      prompt: `Convert for text-to-speech:\n\n${text}`,
+-      config: { maxTokens: 4096 },
++      system: systemPrompt || (context ? getContextPrompt(context) : CONTEXT_DEFAULT),
++      prompt: `Convert for text-to-speech:\n\n${cleaned}`,
++      config: { maxTokens: getContextMaxTokens(context) || 30 },
+     });
+   }
+ 
+@@ -289,21 +355,44 @@ export function registerTTS(api, kv, complete, prompts, logger) {
+     lastSpokenMessageID = result.lastMessageID;
+ 
+     toast("Normalizing response...");
+-    const llmResult = await normalizeForSpeech(result.text, systemAuto);
++    const context = detectContext(result.text);
++    const t0 = Date.now();
++    const llmResult = await normalizeForSpeech(result.text, systemAuto, context);
++    const llmMs = Date.now() - t0;
+     if (!llmResult.text) {
+       logger?.log?.("TTS", `Auto normalization failed: ${llmResult.error}`, "warn");
+       toast(`TTS normalization failed: ${llmResult.error}`, "warning");
+       return;
+     }
+ 
++    telemetry.trace({
++      name: `tts-auto-${context || "default"}`,
++      input: result.text,
++      output: llmResult.text,
++      metadata: { mode: "auto", context, llmMs, voice: kv.get("tts.voice", DEFAULT_TTS_VOICE) },
++    });
++
+     logger?.log?.("TTS", `Auto normalization succeeded chars=${llmResult.text.length}`, "debug");
+     await speakWithSessionPrefix(sessionID, llmResult.text, "Ready for your input.");
+   });
+ 
+   api.event.on("permission.asked", async (event) => {
+     if (kv.get("tts.mode", "off") !== "on") return;
++
++    const props = event.properties ?? {};
++    const autoAllow =
++      props.autoAllow === true ||
++      props.autoApprove === true ||
++      props.allowAll === true ||
++      props.permissionMode === "auto" ||
++      props.mode === "auto" ||
++      props.resolved === true ||
++      props.approved === true;
++
++    if (autoAllow) return;
++
+     await speakWithSessionPrefix(
+-      event.properties?.sessionID,
++      props.sessionID,
+       "Permission requested. Please check your screen.",
+     );
+   });
+@@ -326,13 +415,23 @@ export function registerTTS(api, kv, complete, prompts, logger) {
+     }
+ 
+     toast("Normalizing response...");
+-    const llmResult = await normalizeForSpeech(result.text, systemManual);
++    const context = detectContext(result.text);
++    const t0 = Date.now();
++    const llmResult = await normalizeForSpeech(result.text, systemManual, context);
++    const llmMs = Date.now() - t0;
+     if (!llmResult.text) {
+       logger?.log?.("TTS", `Manual normalization failed: ${llmResult.error}`, "warn");
+       toast(`TTS normalization failed: ${llmResult.error}`, "warning");
+       return;
+     }
+ 
++    telemetry.trace({
++      name: `tts-manual-${context || "default"}`,
++      input: result.text,
++      output: llmResult.text,
++      metadata: { mode: "manual", context, llmMs, voice: kv.get("tts.voice", DEFAULT_TTS_VOICE) },
++    });
++
+     logger?.log?.("TTS", `Manual normalization succeeded chars=${llmResult.text.length}`, "debug");
+     toast("Speaking last response");
+     await speak(llmResult.text);
+ index.js   |   2 +-
+ lib/tts.js | 163 +++++++++++++++++++++++++++++++++++++++++++++++++------------
+ 2 files changed, 132 insertions(+), 33 deletions(-)
