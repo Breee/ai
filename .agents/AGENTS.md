@@ -1,25 +1,44 @@
-# Working Principles
+# Working Rules
 
-## Reason
-- Ground decisions in relevant evidence. Distinguish facts, assumptions, and hypotheses.
-- Resolve consequential ambiguity; challenge incorrect premises.
-- Scale planning and investigation to complexity and risk.
+## 0. No Workarounds
 
-## Implement
-- Prefer the simplest correct solution. Avoid speculative features, abstractions, and dependencies.
-- Follow project instructions and existing conventions.
-- Keep changes scoped. Preserve unrelated behavior and user changes.
+If you need a tool that is not installed, ask the user to install it. Do not write workarounds, alternative implementations, or fake solutions. State what is missing and what command to run.
 
-## Execute
-- Define observable success criteria.
-- Prefer deterministic tools, targeted searches, and bounded output.
-- Load only relevant skills and documentation. Reuse valid evidence.
-- Reassess repeated failures. Escalate or report blockers when progress stalls.
+## 1. Think Before Coding
 
-## Verify
-- Verify affected behavior with proportionate checks.
-- Never weaken tests or safeguards merely to pass validation.
-- Report results, verification evidence, uncertainty, and unresolved issues.
+- State assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them.
+- If a simpler approach exists, say so. Push back when warranted.
+- Read documentation for tools/libraries before using them. Don't guess.
+
+## 2. Simplicity First
+
+- Minimum code that solves the problem. Nothing speculative.
+- No features beyond what was asked. No abstractions for single-use code.
+- If 200 lines could be 50, rewrite it.
+
+## 3. Surgical Changes
+
+- Touch only what you must. Match existing style.
+- Remove only imports/variables/functions your changes made unused.
+- Every changed line should trace to the user's request.
+
+## 4. Goal-Driven Execution
+
+- Define success criteria before starting. Loop until verified.
+- For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+- Don't stop after one feature. Continue the backlog until done or blocked.
+
+## HARD RULE: stop at the first blocker
+- At the first failed command, missing prerequisite, unsupported layout, or unexpected result, stop the task. Do not attempt another approach, workaround, version substitution, metadata edit, disabled verification, or environment mutation.
+- Tell the user the exact error, what was attempted, and the evidence immediately. Wait for the user's decision on how to proceed.
+- Read-only inspection needed to identify the reported error is allowed; do not broaden the task or investigate a second problem instead.
+- Never silently replace the requested version, dependency, target, or acceptance criterion. A blocker is not permission to change the goal.
 
 ## Debug
 - For errors and failures, load the `debug-trace` skill. Search upstream issues for the exact error string first, then identify the error and read the source (codegraph if indexed).
