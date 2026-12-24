@@ -2,11 +2,10 @@ SHELL := /bin/bash
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 DOCKER_COMPOSE = docker compose -f $(REPO_ROOT)/docker/compose.yaml
 CFG := $(HOME)/.config/opencode
-AICTX_REPO ?= $(abspath $(REPO_ROOT)/../aictx)
 AICTX_CFG := $(HOME)/.config/aictx
-AICTX := $(HOME)/.local/bin/aictx
+AICTX ?= aictx
 CONTEXT ?= local
-LINKS := commands themes tui.jsonc
+LINKS := commands themes tui.jsonc plugins
 SHARED := $(REPO_ROOT)/.agents
 # tool dir -> instructions file name
 TOOLDIRS := $(HOME)/.config/opencode:AGENTS.md $(HOME)/.copilot:copilot-instructions.md
@@ -23,7 +22,7 @@ help:
 	@echo "  make sync             - link opencode assets and generate config with aictx (CONTEXT=local)"
 	@echo "  make install           - bootstrap opencode and start the compose stack"
 	@echo "  make opencode-install  - install the opencode runtime symlinks"
-	@echo "  make aictx-install     - build local aictx checkout and link its workspace"
+	@echo "  make aictx-install     - link the installed aictx workspace"
 	@echo "  make opencode-uninstall- remove the opencode runtime symlinks"
 	@echo "  make up               - start otel-collector (litellm runs in the Breee/stack kind cluster)"
 	@echo "  make up-langfuse      - start langfuse stack"
@@ -58,9 +57,8 @@ shared-install:
 
 aictx-install:
 	@command -v lite >/dev/null || { echo "lite missing: install with uniget install lite"; exit 1; }
-	$(MAKE) -C "$(AICTX_REPO)" build
-	@mkdir -p "$(HOME)/.local/bin" "$(HOME)/.config"
-	install -m 0755 "$(AICTX_REPO)/bin/aictx" "$(AICTX)"
+	@command -v "$(AICTX)" >/dev/null || { echo "aictx missing: install aictx or set AICTX to its path"; exit 1; }
+	@mkdir -p "$(HOME)/.config"
 	@set -e; if [ -L "$(AICTX_CFG)" ] && [ "$$(readlink "$(AICTX_CFG)")" = "$(REPO_ROOT)/opencode" ]; then \
 	  echo "  skip aictx workspace (symlink exists)"; \
 	else \
