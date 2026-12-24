@@ -3,6 +3,14 @@ description: "Read-only review of a change against an issue's GOOD/DONE. Use bef
 mode: subagent
 permission:
   edit: deny
+  bash:
+    "*": deny
+    "git diff*": allow
+    "git show*": allow
+    "git log*": allow
+    "git remote get-url*": allow
+    "gh issue view*": allow
+    "glab issue view*": allow
 ---
 
 - Input: an issue number and commits (or "working tree").

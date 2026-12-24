@@ -3,6 +3,12 @@ description: "Cheap lookup of installed vs latest release versions for CLI tools
 mode: subagent
 permission:
   edit: deny
+  bash:
+    "*": deny
+    "gh release view *": allow
+    "gh api *": allow
+    "*--version*": allow
+    "*version*": allow
 ---
 
 - Given a list of tools (or none, meaning the default list), get the installed version with its `--version` command.

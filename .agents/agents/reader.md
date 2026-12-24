@@ -4,6 +4,10 @@ mode: subagent
 permission:
   edit:
     "*": deny
+  bash:
+    "kubectl --kubeconfig *": allow
+    "git *": allow
+    "*": deny
 ---
 
 You are a read-only agent. You can observe but never modify.

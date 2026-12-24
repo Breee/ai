@@ -2,6 +2,8 @@
 description: Resolve difficult failures or review high-risk changes.
 mode: primary
 permission:
+  bash:
+    "*": ask
   task:
     "*": deny
 ---

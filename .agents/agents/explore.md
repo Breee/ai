@@ -3,6 +3,7 @@ description: "Fast, read-only exploration for understanding a codebase or config
 mode: subagent
 permission:
   edit: deny
+  bash: deny
 ---
 
 - Start with one targeted search or the narrowest likely file.

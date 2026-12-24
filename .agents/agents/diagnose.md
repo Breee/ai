@@ -3,6 +3,8 @@ description: Investigate infrastructure failures without changing state.
 mode: primary
 permission:
   edit: deny
+  bash:
+    "*": ask
   task:
     "*": deny
 ---

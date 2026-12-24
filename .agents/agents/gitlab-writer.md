@@ -16,6 +16,17 @@ permission:
     "secrets/**": deny
     ".env*": deny
     "*": ask
+  bash:
+    "git *": allow
+    "glab *": allow
+    "eval $(gitlab-pat *": allow
+    "curl *": deny
+    "wget *": deny
+    "ssh *": deny
+    "sudo *": deny
+    "kubectl *": deny
+    "rm *": deny
+    "*": ask
 ---
 
 You are a GitLab-focused agent. You commit code, manage merge requests, and trigger pipelines.

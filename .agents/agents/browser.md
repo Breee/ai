@@ -3,6 +3,7 @@ description: "UI and web interaction agent for browser-based validation and debu
 mode: subagent
 permission:
   edit: deny
+  bash: deny
 ---
 
 - Use browser actions only when the UI flow requires them.
