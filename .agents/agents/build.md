@@ -1,15 +1,6 @@
 ---
 description: Implement and verify scoped repository changes.
 mode: primary
-permission:
-  edit: allow
-  bash:
-    "*": ask
-  task:
-    "*": deny
-    review: allow
-    explore: allow
-    general: allow
 ---
 Inspect existing conventions and tests. Make the smallest correct change. Run targeted verification, then required checks. Escalate unresolved failures with exact evidence.
 

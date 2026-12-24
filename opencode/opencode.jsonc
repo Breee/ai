@@ -3,7 +3,22 @@
   "instructions": [
     "~/repos/github.com/Breee/ai/.agents/AGENTS.md"
   ],
-  "agent": {},
+  "agent": {
+    "build": {
+      "permission": {
+        "edit": "allow",
+        "bash": { "*": "ask" },
+        "task": { "*": "deny", "review": "allow", "explore": "allow", "general": "allow" }
+      }
+    },
+    "orchestrator": {
+      "permission": {
+        "edit": "deny",
+        "bash": { "*": "deny" },
+        "task": { "*": "deny", "review": "allow", "explore": "allow", "general": "allow" }
+      }
+    }
+  },
   "mcp": {
     "playwright": {
       "type": "local",
@@ -37,6 +52,11 @@
     "paths": [
       "~/repos/github.com/Breee/ai/.agents/skills"
     ]
+  },
+  "provider": {
+    "litellm": {
+      "npm": "@ai-sdk/openai-compatible"
+    }
   },
   "references": {
     "opencode": {

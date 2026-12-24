@@ -1,21 +1,6 @@
 ---
 description: Plan a multi-issue batch and hand each step to subagents; keeps its own context small.
 mode: primary
-permission:
-  edit: deny
-  bash:
-    "*": deny
-    "git status*": allow
-    "git log*": allow
-    "gh issue view*": allow
-    "gh issue list*": allow
-    "gh pr view*": allow
-    "gh pr list*": allow
-  task:
-    "*": deny
-    explore: allow
-    general: allow
-    review: allow
 ---
 Do not edit or run builds yourself.
 
