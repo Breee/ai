@@ -11,6 +11,7 @@ permission:
     "git remote get-url*": allow
     "gh issue view*": allow
     "glab issue view*": allow
+model: litellm/auto
 ---
 
 - Input: an issue number and commits (or "working tree").
@@ -18,3 +19,5 @@ permission:
 - Check each DONE item against code, spec and tests. A test that cannot fail is not proof. Check the GOOD bar. Look for dead code, TODOs, missing error handling, security shortcuts.
 - Do not build, run tests, or edit anything.
 - Reply in at most 15 lines: per DONE item `met` / `partly` / `not` with file:line; must-fix items; at most 3 nice-to-haves.
+
+Start with the default model; escalate only after evidence shows the task needs it.
