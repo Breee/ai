@@ -3,8 +3,6 @@ description: Implement and verify scoped repository changes.
 mode: primary
 permission:
   edit: allow
-  bash:
-    "*": ask
   task:
     "*": deny
     review: allow

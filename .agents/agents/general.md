@@ -3,7 +3,6 @@ description: "General-purpose coding agent for repo work, fixes, and implementat
 mode: subagent
 permission:
   edit: allow
-  bash: allow
 ---
 
 - Keep answers brief and directly useful.

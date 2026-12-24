@@ -8,17 +8,6 @@ permission:
     "secrets/**": deny
     ".env*": deny
     "*": ask
-  bash:
-    "kubectl --kubeconfig *": allow
-    "eval $(k8s-kubeconfig *": allow
-    "git *": allow
-    "helm *": allow
-    "curl *": deny
-    "wget *": deny
-    "ssh *": deny
-    "sudo *": deny
-    "rm *": deny
-    "*": ask
 ---
 
 You are a K8s operations agent. You deploy, debug, and manage workloads.
